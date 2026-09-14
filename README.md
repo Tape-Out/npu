@@ -11,7 +11,7 @@ bus-neutral contracts in [`hwcore`](https://github.com/Tape-Out/hwcore), assembl
 
 ## Status
 
-Planned. The entry in [`index`](https://github.com/Tape-Out/index) tracks what lands when.
+Planned, not started. Work starts when a shuttle budget is set aside for it; the reference design needs about 78k cells against a 100k limit.
 
 ## License
 
