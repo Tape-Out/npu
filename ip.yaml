@@ -1,0 +1,50 @@
+name: npu
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: npu-tapeout-bsv
+  display_name: INT8 systolic MAC NPU accelerator
+  summary: Parameterized dim x dim INT8-to-INT32 MAC array accelerator with multi-tile accumulation, hardware ReLU and right-shift quantization.
+  category: accelerator
+  subcategories:
+  - npu
+  - ai
+  ip_family: npu
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 12
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  dim:
+    type: int
+    default: 4
+    range: [2, 8]
+features:
+  relu:
+    type: bool
+    default: true
+  quant:
+    type: bool
+    default: true
+emit:
+- kind: bsv
+  package: Npu
+  module: mkNpu
+  config_type: NpuCfg
+  interface: NpuIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

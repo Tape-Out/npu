@@ -1,0 +1,69 @@
+ip: npu
+contract: { aw: 12, dw: 32 }
+base: 0x0
+size: 0x1000
+params: []
+
+regs:
+  - name: ctrl
+    offset: 0x00
+    desc: start, IRQ enable, ReLU, accumulator clear and quantization enable
+    fields:
+      - { name: start,    bits: "0:0", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: irq_en,   bits: "1:1", sw: rw, hw: r, reset: 0 }
+      - { name: relu_en,  bits: "2:2", sw: rw, hw: r, reset: 0 }
+      - { name: acc_clr,  bits: "3:3", sw: w,  hw: na, swmod: true, wrdata: true, reset: 0 }
+      - { name: quant_en, bits: "4:4", sw: rw, hw: r, reset: 0 }
+
+  - name: cfg
+    offset: 0x04
+    desc: quantization arithmetic right-shift and inner dimension K
+    fields:
+      - { name: shift, bits: "4:0",  sw: rw, hw: r, reset: 0 }
+      - { name: k_len, bits: "15:8", sw: rw, hw: r, reset: 4 }
+
+  - name: sts
+    offset: 0x08
+    desc: busy flag, W1C done interrupt and MAC cycle counter
+    fields:
+      - { name: busy,   bits: "0:0",   sw: r,  hw: w, volatile: true }
+      - { name: done,   bits: "1:1",   sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: cycles, bits: "31:16", sw: r,  hw: w, volatile: true }
+
+  - name: irq_set
+    offset: 0x0C
+    desc: write 1 to inject software interrupt
+    fields: [ { name: val, bits: "0:0", sw: w, hw: na, swmod: true, wrdata: true, reset: 0 } ]
+
+  - name: act
+    offset: 0x100
+    desc: input activation matrix A (signed INT8 in bits 7:0, row-major)
+    array: { count: 64, stride: 4 }
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: wgt
+    offset: 0x200
+    desc: weight matrix B (signed INT8 in bits 7:0, row-major)
+    array: { count: 64, stride: 4 }
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: out
+    offset: 0x300
+    desc: output matrix C (signed INT32, row-major)
+    array: { count: 64, stride: 4 }
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: version
+    offset: 0xFC
+    desc: IP version
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
